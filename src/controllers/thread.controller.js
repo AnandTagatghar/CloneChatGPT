@@ -78,7 +78,7 @@ export async function add_to_thread(req, res) {
 }
 
 export async function get_all_threads(req, res) {
-  const threads = await Thread.find();
+  const threads = await Thread.find().sort({ updatedAt: -1 });
 
   if (threads == undefined || threads.length == 0)
     throw Error(status.NOT_FOUND);
@@ -86,6 +86,21 @@ export async function get_all_threads(req, res) {
   res.status(201).json({
     message: status["201_MESSAGE"],
     data: threads,
+    status: 201,
+  });
+}
+
+export async function get_thread(req, res) {
+  if (req.params == undefined || req.params.threadId == undefined)
+    throw new Error(status.BAD_REQUEST);
+
+  const thread = await Thread.findById(req.params.threadId);
+
+  if (thread == undefined || thread == null) throw Error(status.NOT_FOUND);
+
+  res.status(201).json({
+    message: status["201_MESSAGE"],
+    data: thread,
     status: 201,
   });
 }
